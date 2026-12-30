@@ -10,7 +10,10 @@
   <header class="header">
     <div class="header-top">
       <h1 class="app-title">Lecture Notes</h1>
-      <button id="add-note-btn" class="btn btn-primary" type="button" hidden>+ Note</button>
+      <div class="header-actions">
+        <button id="export-btn" class="btn btn-secondary" type="button" hidden>Export .md</button>
+        <button id="add-note-btn" class="btn btn-primary" type="button" hidden>+ Note</button>
+      </div>
     </div>
     <p id="video-title" class="video-title">Checking current tab...</p>
   </header>
@@ -21,8 +24,8 @@
   </main>
 
   <footer class="footer">
-    <span class="shortcut-hint">Shortcut: <kbd>Alt+Shift+N</kbd></span>
-    <span id="note-count" class="note-count"></span>
+    <span class="shortcut-hint"><kbd>Alt+Shift+N</kbd> · <span id="note-count" class="note-count"></span></span>
+    <button id="all-notes-btn" class="link-btn" type="button">All notes →</button>
   </footer>
 
   <script src="../shared/storage.js"></script>

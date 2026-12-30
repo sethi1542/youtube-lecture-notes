@@ -78,12 +78,96 @@
     return `${mins}:${paddedSecs}`;
   }
 
+  function buildYouTubeTimestampUrl(videoId, timestamp) {
+    const secs = Math.max(0, Math.floor(timestamp));
+    return `https://www.youtube.com/watch?v=${encodeURIComponent(videoId)}&t=${secs}s`;
+  }
+
+  function groupNotesByVideo(notes) {
+    const groupsMap = new Map();
+
+    for (const note of notes) {
+      let group = groupsMap.get(note.videoId);
+      if (!group) {
+        group = {
+          videoId: note.videoId,
+          videoTitle: note.videoTitle || "Untitled YouTube Video",
+          latestCreatedAt: note.createdAt || "",
+          notes: []
+        };
+        groupsMap.set(note.videoId, group);
+      }
+
+      if (note.videoTitle) {
+        group.videoTitle = note.videoTitle;
+      }
+      if (note.createdAt && note.createdAt > group.latestCreatedAt) {
+        group.latestCreatedAt = note.createdAt;
+      }
+      group.notes.push(note);
+    }
+
+    const groups = Array.from(groupsMap.values());
+    for (const group of groups) {
+      group.notes.sort((a, b) => a.timestamp - b.timestamp);
+    }
+    groups.sort((a, b) => b.latestCreatedAt.localeCompare(a.latestCreatedAt));
+    return groups;
+  }
+
+  function notesToMarkdown(notes, documentTitle = "YouTube Lecture Notes") {
+    const groups = groupNotesByVideo(notes);
+    const lines = [`# ${documentTitle}`, ""];
+
+    for (const group of groups) {
+      lines.push(`## ${group.videoTitle}`);
+      lines.push(`Video: https://www.youtube.com/watch?v=${encodeURIComponent(group.videoId)}`);
+      lines.push("");
+
+      for (const note of group.notes) {
+        const timeLabel = formatTime(note.timestamp);
+        const url = buildYouTubeTimestampUrl(note.videoId, note.timestamp);
+        const indentedText = note.text.replace(/\r?\n/g, "\n  ");
+        lines.push(`- **[${timeLabel}](${url})** — ${indentedText}`);
+      }
+
+      lines.push("");
+    }
+
+    return lines.join("\n").trimEnd() + "\n";
+  }
+
+  function sanitizeFilename(name) {
+    return (name || "youtube-lecture-notes")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")
+      .replace(/^-+|-+$/g, "")
+      .slice(0, 60) || "youtube-lecture-notes";
+  }
+
+  function downloadMarkdownFile(filename, markdownContent) {
+    const blob = new Blob([markdownContent], { type: "text/markdown;charset=utf-8" });
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = filename.endsWith(".md") ? filename : `${filename}.md`;
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  }
+
   window.YTNotesStorage = {
     getAllNotes,
     getNotesForVideo,
     addNote,
     updateNote,
     deleteNote,
-    formatTime
+    formatTime,
+    buildYouTubeTimestampUrl,
+    groupNotesByVideo,
+    notesToMarkdown,
+    sanitizeFilename,
+    downloadMarkdownFile
   };
 })();

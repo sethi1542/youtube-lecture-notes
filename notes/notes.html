@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>All Notes — YouTube Lecture Notes</title>
+  <link rel="stylesheet" href="notes.css" />
+</head>
+<body>
+  <div class="page">
+    <header class="topbar">
+      <div>
+        <h1 class="page-title">YouTube Lecture Notes</h1>
+        <p id="summary" class="summary">Loading notes...</p>
+      </div>
+      <div class="topbar-actions">
+        <button id="export-all-btn" class="btn btn-primary" type="button" disabled>Export Markdown (.md)</button>
+      </div>
+    </header>
+
+    <section class="search-bar">
+      <input
+        id="search-input"
+        class="search-input"
+        type="search"
+        placeholder="Search by video title or note text..."
+        autocomplete="off"
+      />
+    </section>
+
+    <main id="groups-container" class="groups-container"></main>
+    <div id="empty-state" class="empty-state" hidden></div>
+  </div>
+
+  <script src="../shared/storage.js"></script>
+  <script src="notes.js"></script>
+</body>
+</html>

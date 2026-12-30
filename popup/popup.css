@@ -29,6 +29,12 @@ body {
   gap: 8px;
 }
 
+.header-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .app-title {
   font-size: 15px;
   font-weight: 700;
@@ -225,4 +231,20 @@ kbd {
   padding: 1px 5px;
   font-family: inherit;
   font-size: 11px;
+}
+
+.link-btn {
+  border: none;
+  background: transparent;
+  color: #2563eb;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 4px;
+}
+
+.link-btn:hover {
+  background: #eff6ff;
+  text-decoration: underline;
 }

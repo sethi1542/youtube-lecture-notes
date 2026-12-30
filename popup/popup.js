@@ -5,9 +5,12 @@
   const emptyStateEl = document.getElementById("empty-state");
   const noteCountEl = document.getElementById("note-count");
   const addNoteBtn = document.getElementById("add-note-btn");
+  const exportBtn = document.getElementById("export-btn");
+  const allNotesBtn = document.getElementById("all-notes-btn");
 
   let activeTabId = null;
   let currentVideoId = null;
+  let currentVideoTitle = "";
   let editingNoteId = null;
   let currentNotes = [];
 
@@ -80,6 +83,7 @@
   function renderNotes(notes) {
     notesListEl.textContent = "";
     noteCountEl.textContent = `${notes.length} ${notes.length === 1 ? "note" : "notes"}`;
+    exportBtn.hidden = notes.length === 0;
 
     if (notes.length === 0) {
       showEmptyState(
@@ -254,9 +258,10 @@
       return;
     }
 
-    videoTitleEl.textContent =
+    currentVideoTitle =
       videoInfo?.videoTitle ||
       (tab.title ? tab.title.replace(/\s*-\s*YouTube$/, "").trim() : "YouTube Video");
+    videoTitleEl.textContent = currentVideoTitle;
     addNoteBtn.hidden = false;
 
     await refreshNotes();
@@ -272,6 +277,19 @@
     } catch {
       // Ignore if content script is unavailable.
     }
+  });
+
+  exportBtn.addEventListener("click", () => {
+    if (currentNotes.length === 0) {
+      return;
+    }
+    const markdown = window.YTNotesStorage.notesToMarkdown(currentNotes, currentVideoTitle);
+    const filename = `${window.YTNotesStorage.sanitizeFilename(currentVideoTitle)}-notes.md`;
+    window.YTNotesStorage.downloadMarkdownFile(filename, markdown);
+  });
+
+  allNotesBtn.addEventListener("click", () => {
+    chrome.tabs.create({ url: chrome.runtime.getURL("notes/notes.html") });
   });
 
   init();
