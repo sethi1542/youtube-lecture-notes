@@ -1,0 +1,36 @@
+{
+  "manifest_version": 3,
+  "name": "YouTube Lecture Notes",
+  "version": "0.1.0",
+  "description": "Save timestamped lecture notes while watching YouTube videos and jump back to them anytime.",
+  "permissions": [
+    "storage",
+    "activeTab"
+  ],
+  "background": {
+    "service_worker": "background.js"
+  },
+  "commands": {
+    "open-note-box": {
+      "suggested_key": {
+        "default": "Alt+Shift+N"
+      },
+      "description": "Open the lecture note box at the current timestamp"
+    }
+  },
+  "content_scripts": [
+    {
+      "matches": [
+        "https://www.youtube.com/*"
+      ],
+      "js": [
+        "shared/storage.js",
+        "content/content.js"
+      ],
+      "css": [
+        "content/overlay.css"
+      ],
+      "run_at": "document_idle"
+    }
+  ]
+}
