@@ -37,6 +37,34 @@
     return newNote;
   }
 
+  async function updateNote(id, newText) {
+    const trimmed = newText.trim();
+    if (!trimmed) {
+      return null;
+    }
+
+    const notes = await getAllNotes();
+    let updated = null;
+    const nextNotes = notes.map((note) => {
+      if (note.id === id) {
+        updated = { ...note, text: trimmed };
+        return updated;
+      }
+      return note;
+    });
+
+    if (updated) {
+      await chrome.storage.local.set({ [STORAGE_KEY]: nextNotes });
+    }
+    return updated;
+  }
+
+  async function deleteNote(id) {
+    const notes = await getAllNotes();
+    const nextNotes = notes.filter((note) => note.id !== id);
+    await chrome.storage.local.set({ [STORAGE_KEY]: nextNotes });
+  }
+
   function formatTime(totalSeconds) {
     const seconds = Math.max(0, Math.floor(totalSeconds));
     const hrs = Math.floor(seconds / 3600);
@@ -54,6 +82,8 @@
     getAllNotes,
     getNotesForVideo,
     addNote,
+    updateNote,
+    deleteNote,
     formatTime
   };
 })();

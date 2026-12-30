@@ -110,15 +110,89 @@ body {
   font-variant-numeric: tabular-nums;
 }
 
+.note-meta {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
 .note-date {
   font-size: 11px;
   color: #71717a;
+}
+
+.note-actions {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.icon-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: #52525b;
+  border-radius: 5px;
+  padding: 2px 6px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.icon-btn:hover {
+  background: #f4f4f5;
+  color: #18181b;
+}
+
+.icon-btn-danger:hover {
+  background: #fee2e2;
+  color: #b91c1c;
 }
 
 .note-text {
   color: #18181b;
   white-space: pre-wrap;
   word-break: break-word;
+}
+
+.note-item.is-editing {
+  cursor: default;
+  border-color: #93c5fd;
+  background: #f8fbff;
+}
+
+.edit-textarea {
+  width: 100%;
+  min-height: 60px;
+  resize: vertical;
+  padding: 7px 8px;
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 1.4;
+  color: #18181b;
+  background: #ffffff;
+  outline: none;
+}
+
+.edit-textarea:focus {
+  border-color: #2563eb;
+}
+
+.edit-controls {
+  display: flex;
+  justify-content: flex-end;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.btn-secondary {
+  background: #e4e4e7;
+  color: #18181b;
+}
+
+.btn-secondary:hover {
+  background: #d4d4d8;
 }
 
 .empty-state {

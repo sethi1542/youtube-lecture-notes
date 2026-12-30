@@ -8,6 +8,8 @@
 
   let activeTabId = null;
   let currentVideoId = null;
+  let editingNoteId = null;
+  let currentNotes = [];
 
   function extractVideoId(urlString) {
     if (!urlString) {
@@ -67,6 +69,14 @@
     }
   }
 
+  async function refreshNotes() {
+    if (!currentVideoId) {
+      return;
+    }
+    currentNotes = await window.YTNotesStorage.getNotesForVideo(currentVideoId);
+    renderNotes(currentNotes);
+  }
+
   function renderNotes(notes) {
     notesListEl.textContent = "";
     noteCountEl.textContent = `${notes.length} ${notes.length === 1 ? "note" : "notes"}`;
@@ -83,12 +93,18 @@
     notesListEl.hidden = false;
 
     for (const note of notes) {
+      const isEditing = editingNoteId === note.id;
       const li = document.createElement("li");
-      li.className = "note-item";
-      li.title = `Jump to ${window.YTNotesStorage.formatTime(note.timestamp)}`;
+      li.className = isEditing ? "note-item is-editing" : "note-item";
+      if (!isEditing) {
+        li.title = `Jump to ${window.YTNotesStorage.formatTime(note.timestamp)}`;
+      }
 
       const topRow = document.createElement("div");
       topRow.className = "note-top";
+
+      const meta = document.createElement("div");
+      meta.className = "note-meta";
 
       const badge = document.createElement("span");
       badge.className = "timestamp-badge";
@@ -98,19 +114,110 @@
       dateEl.className = "note-date";
       dateEl.textContent = formatDate(note.createdAt);
 
-      topRow.appendChild(badge);
-      topRow.appendChild(dateEl);
+      meta.appendChild(badge);
+      meta.appendChild(dateEl);
 
-      const textEl = document.createElement("div");
-      textEl.className = "note-text";
-      textEl.textContent = note.text;
+      const actions = document.createElement("div");
+      actions.className = "note-actions";
 
+      if (!isEditing) {
+        const editBtn = document.createElement("button");
+        editBtn.type = "button";
+        editBtn.className = "icon-btn";
+        editBtn.textContent = "Edit";
+        editBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          editingNoteId = note.id;
+          renderNotes(currentNotes);
+        });
+
+        const deleteBtn = document.createElement("button");
+        deleteBtn.type = "button";
+        deleteBtn.className = "icon-btn icon-btn-danger";
+        deleteBtn.textContent = "Delete";
+        deleteBtn.addEventListener("click", async (event) => {
+          event.stopPropagation();
+          await window.YTNotesStorage.deleteNote(note.id);
+          await refreshNotes();
+        });
+
+        actions.appendChild(editBtn);
+        actions.appendChild(deleteBtn);
+      }
+
+      topRow.appendChild(meta);
+      topRow.appendChild(actions);
       li.appendChild(topRow);
-      li.appendChild(textEl);
 
-      li.addEventListener("click", () => {
-        seekVideo(note.timestamp);
-      });
+      if (isEditing) {
+        const textarea = document.createElement("textarea");
+        textarea.className = "edit-textarea";
+        textarea.value = note.text;
+
+        const controls = document.createElement("div");
+        controls.className = "edit-controls";
+
+        const cancelBtn = document.createElement("button");
+        cancelBtn.type = "button";
+        cancelBtn.className = "btn btn-secondary";
+        cancelBtn.textContent = "Cancel";
+
+        const saveBtn = document.createElement("button");
+        saveBtn.type = "button";
+        saveBtn.className = "btn btn-primary";
+        saveBtn.textContent = "Save";
+
+        const saveEdit = async () => {
+          const updatedText = textarea.value.trim();
+          if (updatedText) {
+            await window.YTNotesStorage.updateNote(note.id, updatedText);
+          }
+          editingNoteId = null;
+          await refreshNotes();
+        };
+
+        cancelBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          editingNoteId = null;
+          renderNotes(currentNotes);
+        });
+
+        saveBtn.addEventListener("click", (event) => {
+          event.stopPropagation();
+          saveEdit();
+        });
+
+        textarea.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") {
+            event.preventDefault();
+            editingNoteId = null;
+            renderNotes(currentNotes);
+          } else if (event.key === "Enter" && !event.shiftKey) {
+            event.preventDefault();
+            saveEdit();
+          }
+        });
+
+        controls.appendChild(cancelBtn);
+        controls.appendChild(saveBtn);
+        li.appendChild(textarea);
+        li.appendChild(controls);
+
+        // Focus textarea after inserting into DOM.
+        queueMicrotask(() => {
+          textarea.focus();
+          textarea.setSelectionRange(textarea.value.length, textarea.value.length);
+        });
+      } else {
+        const textEl = document.createElement("div");
+        textEl.className = "note-text";
+        textEl.textContent = note.text;
+        li.appendChild(textEl);
+
+        li.addEventListener("click", () => {
+          seekVideo(note.timestamp);
+        });
+      }
 
       notesListEl.appendChild(li);
     }
@@ -152,8 +259,7 @@
       (tab.title ? tab.title.replace(/\s*-\s*YouTube$/, "").trim() : "YouTube Video");
     addNoteBtn.hidden = false;
 
-    const notes = await window.YTNotesStorage.getNotesForVideo(currentVideoId);
-    renderNotes(notes);
+    await refreshNotes();
   }
 
   addNoteBtn.addEventListener("click", async () => {
