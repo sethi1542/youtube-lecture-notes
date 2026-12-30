@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YouTube Lecture Notes</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <header class="header">
+    <div class="header-top">
+      <h1 class="app-title">Lecture Notes</h1>
+      <button id="add-note-btn" class="btn btn-primary" type="button" hidden>+ Note</button>
+    </div>
+    <p id="video-title" class="video-title">Checking current tab...</p>
+  </header>
+
+  <main id="content" class="content">
+    <ul id="notes-list" class="notes-list" hidden></ul>
+    <div id="empty-state" class="empty-state" hidden></div>
+  </main>
+
+  <footer class="footer">
+    <span class="shortcut-hint">Shortcut: <kbd>Alt+Shift+N</kbd></span>
+    <span id="note-count" class="note-count"></span>
+  </footer>
+
+  <script src="../shared/storage.js"></script>
+  <script src="popup.js"></script>
+</body>
+</html>

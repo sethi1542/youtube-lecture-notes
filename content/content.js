@@ -227,11 +227,35 @@
   document.addEventListener("yt-navigate-finish", handleNavigation);
   window.addEventListener("popstate", handleNavigation);
 
-  // Listen for messages from background.js (keyboard shortcut).
+  // Listen for messages from background.js (keyboard shortcut) and popup.js.
   chrome.runtime.onMessage.addListener((message, _sender, sendResponse) => {
     if (message?.type === "OPEN_NOTE_OVERLAY") {
       openNoteOverlay();
       sendResponse({ ok: true });
+      return;
+    }
+
+    if (message?.type === "GET_VIDEO_INFO") {
+      const videoId = getVideoIdFromUrl();
+      const video = getVideoElement();
+      sendResponse({
+        videoId,
+        videoTitle: videoId ? getVideoTitle() : null,
+        currentTime: video ? Math.floor(video.currentTime) : 0
+      });
+      return;
+    }
+
+    if (message?.type === "SEEK_TO") {
+      const video = getVideoElement();
+      const targetTime = Number(message.timestamp);
+      if (video && Number.isFinite(targetTime) && targetTime >= 0) {
+        video.currentTime = targetTime;
+        showToast(`Jumped to ${window.YTNotesStorage.formatTime(targetTime)}`);
+        sendResponse({ ok: true });
+      } else {
+        sendResponse({ ok: false });
+      }
     }
   });
 })();
